@@ -39,6 +39,7 @@
       a._srfeDefault = a.getAttribute('data-label') || '';
       Object.keys(a._srfeLabels).forEach(function (c) { if (codes.indexOf(c) < 0) codes.push(c); });
     });
+    Object.keys(this.cfg.navLabels || {}).forEach(function (c) { if (codes.indexOf(c) < 0) codes.push(c); });
     this.codes = codes;
 
     var self = this;
@@ -69,7 +70,8 @@
 
     if (this.cfg.detect === 'lsfe') {
       var l = document.documentElement.getAttribute('data-lsfe-lang') || (window.lsfeCore && window.lsfeCore.current);
-      return (l && codes.indexOf(l) > -1) ? l : def;
+      // Trust the switch even for languages with no translated labels, so #about-zh is still found
+      return l || def;
     }
     if (this.cfg.detect === 'html') {
       var h = (document.documentElement.getAttribute('lang') || '').toLowerCase();
@@ -77,7 +79,7 @@
         var c = codes[i].toLowerCase();
         if (h === c || h.indexOf(c + '-') === 0) return codes[i];
       }
-      return def;
+      return h.split('-')[0] || def; // e.g. "zh-Hans" -> "zh" when no item has zh labels
     }
     // auto: a visible language copy (e.g. #about-zh) tells us the language
     for (var a = 0; a < this.links.length; a++) {

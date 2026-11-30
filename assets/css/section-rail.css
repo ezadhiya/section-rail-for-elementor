@@ -21,12 +21,15 @@
 
 .srfe .srfe__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--srfe-gap)}
 .srfe .srfe__list li{margin:0;padding:0;list-style:none}
-.srfe .srfe__link{display:flex;align-items:center;justify-content:flex-end;gap:var(--srfe-label-gap);min-height:30px;min-width:44px;text-decoration:none;box-shadow:none;border:0;background:none}
+.srfe .srfe__link{position:relative;display:flex;align-items:center;justify-content:flex-end;min-height:30px;min-width:44px;text-decoration:none;box-shadow:none;border:0;background:none}
 .srfe-side-left .srfe .srfe__link{flex-direction:row-reverse}
 .srfe .srfe__link::after{content:"";flex:0 0 auto;width:var(--srfe-w);height:var(--srfe-h);border-radius:var(--srfe-h);background:var(--srfe-tick);transition:width .25s,background-color .25s}
 .srfe .srfe__link.is-active::after{width:var(--srfe-w-active);background:var(--srfe-active)}
-.srfe .srfe__label{font-size:12px;font-weight:600;line-height:1;color:var(--srfe-text);white-space:nowrap;opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s,color .25s}
-.srfe-side-left .srfe .srfe__label{transform:translateX(-6px)}
+/* Label sits outside the link box and ignores the pointer while hidden, so the invisible text never blocks clicks on page content */
+.srfe .srfe__label{position:absolute;top:0;bottom:0;right:calc(var(--srfe-w) + var(--srfe-label-gap));display:flex;align-items:center;pointer-events:none;font-size:12px;font-weight:600;line-height:1;color:var(--srfe-text);white-space:nowrap;opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s,color .25s,right .25s,left .25s}
+.srfe .srfe__link.is-active .srfe__label{right:calc(var(--srfe-w-active) + var(--srfe-label-gap))}
+.srfe-side-left .srfe .srfe__label{right:auto;left:calc(var(--srfe-w) + var(--srfe-label-gap));transform:translateX(-6px)}
+.srfe-side-left .srfe .srfe__link.is-active .srfe__label{right:auto;left:calc(var(--srfe-w-active) + var(--srfe-label-gap))}
 .srfe .srfe__link:focus-visible{outline:2px solid var(--srfe-active);outline-offset:3px;border-radius:4px}
 
 /* Label modes */
@@ -35,7 +38,7 @@
 .srfe-labels-active .srfe .srfe__link:focus-visible .srfe__label,
 .srfe-labels-hover .srfe .srfe__link:hover .srfe__label,
 .srfe-labels-hover .srfe .srfe__link:focus-visible .srfe__label,
-.srfe-labels-always .srfe .srfe__label{opacity:1;transform:none}
+.srfe-labels-always .srfe .srfe__label{opacity:1;transform:none;pointer-events:auto}
 .srfe-labels-always .srfe .srfe__link:not(.is-active):not(:hover) .srfe__label{opacity:.6}
 /* "none" keeps labels invisible but still readable by screen readers */
 
