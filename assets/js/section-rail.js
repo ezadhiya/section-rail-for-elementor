@@ -9,16 +9,14 @@
 
   /* ---------- helpers ---------- */
 
-  // Visible = rendered, has size, not visibility:hidden, and no ancestor at opacity 0
+  // Visible = rendered, has size, not visibility:hidden (inherited), and not faded out itself.
+  // Ancestors are not walked: that cost a style read per level on every scroll frame.
   function isVisible(el) {
     if (!el || !el.getClientRects().length) return false;
     var r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return false;
-    if (getComputedStyle(el).visibility === 'hidden') return false;
-    for (var n = el; n && n !== document.documentElement; n = n.parentElement) {
-      if (parseFloat(getComputedStyle(n).opacity) === 0) return false;
-    }
-    return true;
+    var cs = getComputedStyle(el);
+    return cs.visibility !== 'hidden' && parseFloat(cs.opacity) !== 0;
   }
 
   function parseJSON(str, fallback) {
@@ -192,11 +190,8 @@
   }, true);
   if ('MutationObserver' in window) {
     var mo = new MutationObserver(schedule);
+    // Only <html>: watching class/style across <body> fired on every slider or motion-effect frame
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-lsfe-lang'] });
-    var watchBody = function () {
-      mo.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], subtree: true });
-    };
-    if (document.body) watchBody(); else document.addEventListener('DOMContentLoaded', watchBody);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
