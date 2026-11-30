@@ -3,7 +3,7 @@ Contributors: ezadhiya
 Tags: elementor, one page, scroll navigation, section navigation, anchor
 Requires at least: 5.8
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,12 @@ Turn on Content > Multilingual. Default-language sections keep their plain ID (#
 Yes. If #home-zh doesn't exist, the rail uses #home in every language.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: hidden labels no longer block clicks on page content under the rail.
+* Fix: multilingual mode now finds section copies (#about-zh) even when no item has translated labels.
+* Fix: the last section is highlighted when the page is scrolled to the bottom, even if it is short.
+* Faster: less work on every scroll frame, and no more updates on every slider or animation frame.
 
 = 1.0.0 =
 * Initial release.
