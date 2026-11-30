@@ -127,11 +127,13 @@
     var mid = window.innerHeight / 2;
     this.applyLang(this.currentLang());
 
-    // Active = the last listed section whose top has passed the middle of the screen
+    // Active = the last listed section whose top has passed the middle of the screen.
+    // At the bottom of the page every section counts, so a short last section can still win.
+    var atBottom = window.innerHeight + window.pageYOffset >= document.documentElement.scrollHeight - 2;
     var active = null;
     for (var i = 0; i < this.links.length; i++) {
       var sec = this.section(this.links[i].getAttribute('data-target'));
-      if (sec && sec.getBoundingClientRect().top <= mid) active = this.links[i];
+      if (sec && (atBottom || sec.getBoundingClientRect().top <= mid)) active = this.links[i];
     }
     if (!active) active = this.links[0];
     this.links.forEach(function (a) {
