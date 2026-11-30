@@ -1,0 +1,51 @@
+/* Section Rail for Elementor — default look (everything can be changed in the Elementor Style tab) */
+.srfe{
+  --srfe-x:28px;               /* distance from the side edge */
+  --srfe-y:32px;               /* distance from top/bottom (when not centred) */
+  --srfe-tick:#A9B4C4;         /* inactive tick */
+  --srfe-active:#0066CC;       /* active tick */
+  --srfe-text:#071A3D;         /* label */
+  --srfe-tick-dark:rgba(255,255,255,.45);
+  --srfe-active-dark:#FFFFFF;
+  --srfe-text-dark:#FFFFFF;
+  --srfe-w:14px;               /* tick length */
+  --srfe-w-active:36px;        /* active tick length */
+  --srfe-h:2px;                /* tick thickness */
+  --srfe-gap:2px;              /* space between items */
+  --srfe-label-gap:10px;       /* space between label and tick */
+  position:fixed;z-index:999;right:var(--srfe-x);left:auto;top:50%;transform:translateY(-50%);
+}
+.srfe-side-left .srfe{right:auto;left:var(--srfe-x)}
+.srfe-v-bottom .srfe{top:auto;bottom:var(--srfe-y);transform:none}
+.srfe-v-top .srfe{top:var(--srfe-y);bottom:auto;transform:none}
+
+.srfe .srfe__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--srfe-gap)}
+.srfe .srfe__list li{margin:0;padding:0;list-style:none}
+.srfe .srfe__link{display:flex;align-items:center;justify-content:flex-end;gap:var(--srfe-label-gap);min-height:30px;min-width:44px;text-decoration:none;box-shadow:none;border:0;background:none}
+.srfe-side-left .srfe .srfe__link{flex-direction:row-reverse}
+.srfe .srfe__link::after{content:"";flex:0 0 auto;width:var(--srfe-w);height:var(--srfe-h);border-radius:var(--srfe-h);background:var(--srfe-tick);transition:width .25s,background-color .25s}
+.srfe .srfe__link.is-active::after{width:var(--srfe-w-active);background:var(--srfe-active)}
+.srfe .srfe__label{font-size:12px;font-weight:600;line-height:1;color:var(--srfe-text);white-space:nowrap;opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s,color .25s}
+.srfe-side-left .srfe .srfe__label{transform:translateX(-6px)}
+.srfe .srfe__link:focus-visible{outline:2px solid var(--srfe-active);outline-offset:3px;border-radius:4px}
+
+/* Label modes */
+.srfe-labels-active .srfe .srfe__link.is-active .srfe__label,
+.srfe-labels-active .srfe .srfe__link:hover .srfe__label,
+.srfe-labels-active .srfe .srfe__link:focus-visible .srfe__label,
+.srfe-labels-hover .srfe .srfe__link:hover .srfe__label,
+.srfe-labels-hover .srfe .srfe__link:focus-visible .srfe__label,
+.srfe-labels-always .srfe .srfe__label{opacity:1;transform:none}
+.srfe-labels-always .srfe .srfe__link:not(.is-active):not(:hover) .srfe__label{opacity:.6}
+/* "none" keeps labels invisible but still readable by screen readers */
+
+/* Dark sections */
+.srfe.is-dark .srfe__link::after{background:var(--srfe-tick-dark)}
+.srfe.is-dark .srfe__link.is-active::after{background:var(--srfe-active-dark)}
+.srfe.is-dark .srfe__label{color:var(--srfe-text-dark);text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.srfe.is-dark .srfe__link:focus-visible{outline-color:var(--srfe-active-dark)}
+
+/* Editor-only hint so the widget is easy to find and select */
+.srfe-editor-note{padding:10px 12px;border:1px dashed #A9B4C4;border-radius:6px;font:12px/1.4 sans-serif;color:#556;background:#F7F9FC}
+
+@media (prefers-reduced-motion:reduce){.srfe .srfe__link::after,.srfe .srfe__label{transition:none}}
