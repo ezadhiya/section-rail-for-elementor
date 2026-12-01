@@ -47,14 +47,32 @@
         if (!sec) return; // let the browser handle it
         e.preventDefault();
         e.stopPropagation();
-        var y = sec.getBoundingClientRect().top + window.pageYOffset - (self.cfg.offset || 0);
-        window.scrollTo({ top: y, behavior: (self.cfg.smooth && !reduce) ? 'smooth' : 'auto' });
-        if (self.cfg.hash && sec.id && window.history && history.replaceState) {
-          history.replaceState(history.state, '', '#' + sec.id);
-        }
+        self.go(sec, self.cfg.smooth);
       });
     });
   }
+
+  Rail.prototype.go = function (sec, smooth) {
+    var y = sec.getBoundingClientRect().top + window.pageYOffset - (this.cfg.offset || 0);
+    window.scrollTo({ top: y, behavior: (smooth && !reduce) ? 'smooth' : 'auto' });
+    if (this.cfg.hash && sec.id && window.history && history.replaceState) {
+      history.replaceState(history.state, '', '#' + sec.id);
+    }
+  };
+
+  // The rail item a URL hash points at: its base ID (#about) or any language copy (#about-zh).
+  // IDs and the suffix are limited to [A-Za-z0-9_{}-] by PHP, so they are safe inside a RegExp.
+  Rail.prototype.linkFor = function (h) {
+    for (var i = 0; i < this.links.length; i++) {
+      if (this.links[i].getAttribute('data-target') === h) return this.links[i];
+    }
+    if (!this.cfg.multi) return null;
+    for (var j = 0; j < this.links.length; j++) {
+      var re = new RegExp('^' + this.links[j].getAttribute('data-target') + this.suffix('[a-z0-9_-]+') + '$');
+      if (re.test(h)) return this.links[j];
+    }
+    return null;
+  };
 
   Rail.prototype.suffix = function (code) {
     return String(this.cfg.suffix || '-{lang}').replace('{lang}', code);
@@ -184,6 +202,22 @@
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
   window.addEventListener('load', schedule);
+
+  // A shared link like #about-zh opened in another language points at a hidden copy, so the
+  // browser cannot jump there. Scroll to the copy that is visible instead.
+  function followHash() {
+    var h;
+    try { h = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { return; }
+    if (!h || window.pageYOffset > 0) return; // no hash, or the browser/visitor already scrolled
+    var el = document.getElementById(h);
+    if (el && isVisible(el)) return;
+    for (var i = 0; i < instances.length; i++) {
+      var a = instances[i].linkFor(h);
+      var sec = a && instances[i].section(a.getAttribute('data-target'));
+      if (sec) { instances[i].go(sec, false); return; }
+    }
+  }
+  window.addEventListener('load', followHash);
   // Language Switch for Elementor
   document.addEventListener('lsfe:change', schedule);
   // Other language toggles: re-check after clicks (allowing for fade animations)
@@ -196,8 +230,10 @@
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'data-lsfe-lang'] });
   }
 
+  // Init right away: this script loads in the footer, so rails above it already exist and
+  // their labels switch language before the first paint. DOMContentLoaded catches any rail after it.
+  initAll();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAll);
-  else initAll();
 
   // Elementor editor: the widget re-renders whenever a setting changes
   function hookElementor() {

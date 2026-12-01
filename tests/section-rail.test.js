@@ -8,7 +8,7 @@ const src = fs.readFileSync(__dirname + '/../assets/js/section-rail.js', 'utf8')
 
 // Load the rail into a fake page.
 // sections: { id: { top, height, visible } } in page coordinates; links: target IDs in rail order.
-function load({ cfg, sections, links, htmlAttrs = {}, scrollY = 0, innerHeight = 800, scrollHeight = 10000 }) {
+function load({ cfg, sections, links, htmlAttrs = {}, scrollY = 0, innerHeight = 800, scrollHeight = 10000, hash = '' }) {
   const els = {};
   for (const [id, s] of Object.entries(sections)) {
     const visible = s.visible !== false;
@@ -43,8 +43,17 @@ function load({ cfg, sections, links, htmlAttrs = {}, scrollY = 0, innerHeight =
     classList: { toggle() {} },
     contains: () => false,
   };
+  const listeners = {};
+  const scrolls = [];
   const ctx = {
-    window: { addEventListener() {}, innerHeight, pageYOffset: scrollY },
+    window: {
+      addEventListener: (type, fn) => (listeners[type] = listeners[type] || []).push(fn),
+      scrollTo: (o) => scrolls.push(o.top),
+      requestAnimationFrame() {}, // scheduled updates are not needed in these tests
+      location: { hash },
+      innerHeight,
+      pageYOffset: scrollY,
+    },
     document: {
       readyState: 'complete',
       documentElement: { scrollHeight, getAttribute: (k) => htmlAttrs[k] || null, contains: () => true },
@@ -56,7 +65,12 @@ function load({ cfg, sections, links, htmlAttrs = {}, scrollY = 0, innerHeight =
     getComputedStyle: () => ({ visibility: 'visible', opacity: '1' }),
   };
   vm.runInNewContext(src, ctx);
-  return { rail: root._srfe, active: () => linkEls.find((l) => l.cls.has('is-active')).target };
+  return {
+    rail: root._srfe,
+    active: () => linkEls.find((l) => l.cls.has('is-active')).target,
+    fire: (type) => (listeners[type] || []).forEach((fn) => fn()),
+    scrolls,
+  };
 }
 
 // #about is hidden (English copy), #about-zh is shown; no item has zh labels
@@ -95,4 +109,34 @@ test('middle of the page: the section past the middle is active', () => {
 test('bottom of the page: a short last section is still active', () => {
   // Max scroll is 2000: Contact top sits at 500, below the middle (400)
   assert.strictEqual(page(2000).active(), 'contact');
+});
+
+// Shared link opened in the other language: the hash points at a hidden copy
+const shared = (hash, lsfeLang) => load({
+  cfg: { multi: true, def: 'en', suffix: '-{lang}', detect: 'lsfe', offset: 80 },
+  sections: {
+    about: { top: 1000, height: 500, visible: lsfeLang === 'en' },
+    'about-zh': { top: 1200, height: 400, visible: lsfeLang === 'zh' },
+  },
+  links: ['about'],
+  htmlAttrs: { 'data-lsfe-lang': lsfeLang },
+  hash,
+});
+
+test('hash #about-zh opened in English scrolls to the visible #about', () => {
+  const p = shared('#about-zh', 'en');
+  p.fire('load');
+  assert.deepStrictEqual(p.scrolls, [1000 - 80]);
+});
+
+test('hash #about opened in Chinese scrolls to the visible #about-zh', () => {
+  const p = shared('#about', 'zh');
+  p.fire('load');
+  assert.deepStrictEqual(p.scrolls, [1200 - 80]);
+});
+
+test('hash that points at a visible section is left to the browser', () => {
+  const p = shared('#about-zh', 'zh');
+  p.fire('load');
+  assert.deepStrictEqual(p.scrolls, []);
 });

@@ -203,7 +203,7 @@ class Section_Rail_Widget extends Widget_Base {
 				'label'       => esc_html__( 'Default language code', 'srfe' ),
 				'type'        => Controls_Manager::TEXT,
 				'default'     => 'en',
-				'description' => esc_html__( 'Sections in this language use the plain ID (e.g. #about).', 'srfe' ),
+				'description' => esc_html__( 'Sections in this language use the plain ID (e.g. #about). If you use Language Switch for Elementor, this must match its default language.', 'srfe' ),
 				'condition'   => array( 'multilingual' => 'yes' ),
 			)
 		);
